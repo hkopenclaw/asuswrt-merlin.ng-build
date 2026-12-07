@@ -1,0 +1,42 @@
+386.14_10 is available for the RT-AC68U.
+
+Headline changes since 386.14_9:
+- OpenVPN updated to 2.7.10.
+- dnsmasq heap overflows, DNSSEC bypass, information disclosure and a TCP race fixed.
+- OpenSSL 1.1.1 CVE-2026-107493 and CVE-2026-84786 fixed.
+- wget security backports (CVE-2026-58469, CVE-2026-58470, CVE-2026-58471, CVE-2026-58472, CVE-2021-31879, CVE-2026-15146).
+- expat updated to 2.11.0.
+- zlib updated to 1.4.
+- libxml2 updated to 2.13.9.
+- OpenSSL 1.1.1 CVE-2026-107496 fixed.
+- Resource leaks and double-freed handles fixed in httpd, rc, shared, libdisk and json-c.
+- Debug logging toggles added to the Tweaks page (DDNS, Stubby, DHCPv6 and ACSD).
+- Namecheap DDNS sends the explicit IP and resolves the full hostname; "Transfer ASUS DDNS name" is ticked by default when saving settings.
+- Documentation updated for the new GitHub location.
+- httpd no_cache handling unified and IE-specific cache variants dropped.
+- Image toggle switches replaced with CSS toggle switches on the remaining WebUI pages.
+- Buffers enlarged in ej_connlist_array() for the client list.
+- Wireless pages: Hide SSID row added, misleading Xbox checkbox removed, Site Survey sorting and layout fixed, and MAC Filter Apply no longer reloads the page.
+- System Log: Wireless Log header reordered and Flags in yellow, details popup restyled, MAC links in white, and Port Forwarding shows client names.
+- Network Tools: Wake on LAN client icons reworked and its pull-arrow icon changed to SVG.
+- USB Application: Samba computer name no longer allows underscores, with a new device name hint; AiDisk page layout fixed.
+- Traffic Analyzer Statistic page synced with upstream GPL merges; no visible change.
+- Traffic Monitor realtime, last24, daily and monthly pages rebuilt with Chart.js; rates now in Kbps, last24 gains zoom and pan, and daily/monthly use bar charts.
+- Adaptive QoS: Bandwidth Monitor drop rules capped at 32, client icons reworked, and pulldown arrows changed to SVG.
+- Game page now uses the RT blue theme, game list shows icons, nicknames, MAC and IP, and device icons display again; Open NAT gains an NVIDIA GameStream entry.
+- AiProtection: Alert Preference now shows a QR code popup to download the app, alert text uses translations, and empty charts no longer error.
+- Parental Control: page text is now selectable and the Apply button area gains a dark band.
+- AiMesh: multi-band SSID/password sync reworked, per-band RSSI display, connection priority now asks for confirmation, and DHCP text reads 'Automatic IP (DHCP)'.
+- Firewall: DoS section bold title removed and the IPv6 description reworded.
+- Guest Network QR codes now use the ASUS plugin, open networks use 'T:nopass', hidden networks include 'H:true', and WEP guests show no QR code.
+- WAN: five new DDNS providers (Dynv6, DEDYN, Cloudflare, Pubyun, Dynu), a Deregister flow with local cleanup, a Renew button, and DHCP label 'Automatic IP (DHCP)'.
+- Dual WAN: conflict checks now name the function and ask to disable it, ping targets come from DNS servers, and the Respond IP row is gone.
+- IPv6: the 'IPv6 service' dropdown is greyed out when the WAN type already decides it (v6plus, ocnvc, dslite).
+- Administration: firmware download links point to the custom GitHub releases page, the Firmware Upgrade button moved, HDD sleep mode display fixed, and the firmware check no longer does an offline pre-check.
+- LAN: changing the LAN IP now warns that manual IPs and port forwarding rules may break when the subnet changes.
+- System Information now shows 'Used' and 'Available' memory rows, and the page title is shortened.
+- Other Settings: the 'Regularly flush caches' row is removed (pagecache is now always flushed) and the page is retitled 'Administration - Tweaks'.
+- DNS Director: Custom DNS 1-3 rows now lay out the IPv4 and IPv6 inputs side by side.
+- DHCP: Lease time now shows '(seconds)', changing DNS Server 2 restarts the whole network, and CSV export works in iOS Safari.
+- tls-crypt-v2 support added for OpenVPN servers and clients, and the static key/secret auth method removed.
+- VPN pages: the client Service state toggle is replaced by an Enable radio, VPN Director gains icon and Edit buttons, Tor uses a radio slider, and the status page shows a loading spinner.

@@ -67,7 +67,7 @@
     "inadyn": "v2.13.0",
     "json-c": "json-c-0.19-20260627",
     "libxml2": "v2.13.9",
-    "miniupnpd": "miniupnpd_2_3_12",
+    "miniupnpd": "minissdpd_1_6_1",
     "stubby": "v0.4.3",
     "zlib": "v1.4"
   }

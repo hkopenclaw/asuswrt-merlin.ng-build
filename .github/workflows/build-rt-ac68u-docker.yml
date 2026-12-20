@@ -96,6 +96,7 @@ jobs:
               export LD_LIBRARY_PATH="$TOOLCHAIN_BIN/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
               export MAKEFLAGS="-j 1"
               export MERLINUPDATE=y
+              export BUILD_USER=hkopenclaw
               cd release/src-rt-6.x.4708
               # Close stdin: an unanswered Kconfig option during make would wait
               # for input, and CI without a TTY would hang there

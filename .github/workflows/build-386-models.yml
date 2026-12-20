@@ -395,6 +395,7 @@ jobs:
           set -o pipefail
           export MAKEFLAGS="-j 1"
           export MERLINUPDATE=y
+          export BUILD_USER=hkopenclaw
           cd "merlin/release/${{ matrix.tree }}"
           # Close stdin: an unanswered Kconfig option during make would wait
           # for input, and CI without a TTY would hang there

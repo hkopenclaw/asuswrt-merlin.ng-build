@@ -1,0 +1,15 @@
+386.14_11 is available for the RT-AC68U.
+
+Headline changes since 386.14_10:
+- curl updated to 8.24.0.
+- DHCP hostnames stripped of special characters before they can reach the Wireless Log page script (stored XSS).
+- jffsupload.cgi now checks the Referer header.
+- IPv6 DNS validation, route_exist() and inet_pton() checks fixed.
+- DDNS no longer retries every 30 seconds with an invalid hostname.
+- Duplicated DNSSEC/dnsmasq config blocks and OPT_LAST definition removed.
+- libdisk illegal folder names rejected and smb.conf generation hardened.
+- VPN Status page reworked with WireGuard support and 2-second auto-refresh.
+- Network Map View List gains an offline client list with remove support; sort order remembered.
+- Tailscale settings page added under the VPN tab.
+- Internet Traffic gauge selector gains a Default option; other options show Mbps.
+- TxPower changes apply with a wireless restart instead of a reboot.

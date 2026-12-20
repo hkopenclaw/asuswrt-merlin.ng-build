@@ -554,6 +554,21 @@ jobs:
               print(f"No fwcheck note at {note}; body from the changelog only")
           EOF
 
+      - name: Fetch old release ref
+        # The checkout above only carries the new ref's history. A
+        # previous version's build commit can fall out of it when it
+        # is amended after the build (386.14_10 was built from
+        # f7d3f74fdd, then amended to bd4b5bb3f6), leaving the old
+        # ref's object absent and gen-release dying on git show with
+        # exit 128 (run #34). Fetch the old ref explicitly; GitHub
+        # allows fetching a commit by full SHA even when no branch
+        # or tag points at it. Not shallow: the old..new log range
+        # needs the old ref's full ancestry. gen-release also
+        # fetches a missing ref itself as a second line of defence.
+        run: |
+          git -C merlin fetch origin "${{ steps.refs.outputs.old_ref }}"
+          git -C merlin rev-parse --verify "${{ steps.refs.outputs.old_ref }}^{commit}"
+
       - name: Generate release draft
         env:
           GH_TOKEN: ${{ github.token }}

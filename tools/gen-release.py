@@ -70,11 +70,63 @@ STOPWORDS = {
 
 
 def run_git(fork, *args):
-    """Run git in the fork clone; return stdout (stripped of trailing NL)."""
+    """Run git in the fork clone; return stdout.
+
+    On failure, git's stderr is printed and the script exits with it
+    in the message. A bare CalledProcessError traceback hid the real
+    cause in run #34 (the old ref's object was simply not in the
+    clone), so never let a git failure go unreported again.
+    """
     out = subprocess.run(
         ["git", "-C", fork, *args],
-        capture_output=True, text=True, check=True)
+        capture_output=True, text=True)
+    if out.returncode != 0:
+        err = out.stderr.strip()
+        if err:
+            print(err, file=sys.stderr)
+        raise SystemExit(
+            "git %s failed (exit %d)%s"
+            % (" ".join(args), out.returncode,
+               ": " + err if err else ""))
     return out.stdout
+
+
+def ensure_ref(fork, ref):
+    """Make sure ref's commit object exists in the clone, fetching it
+    from origin if not.
+
+    The release job checks out only the new ref's history. A previous
+    version's build commit can fall out of that history when it is
+    amended after the build (386.14_10 was built from f7d3f74fdd,
+    then amended to bd4b5bb3f6), so the old ref may not exist in the
+    clone at all and every git show/log on it dies with exit 128.
+    Fetching the ref by name/SHA from origin restores it; GitHub
+    allows fetching a commit by its full SHA even when no branch or
+    tag points at it. The fetch is deliberately not shallow: the
+    old..new log range relies on the old ref's full ancestry to
+    exclude everything up to the merge base.
+    """
+    probe = subprocess.run(
+        ["git", "-C", fork, "rev-parse", "--verify", "--quiet",
+         ref + "^{commit}"],
+        capture_output=True, text=True)
+    if probe.returncode == 0:
+        return
+    print("ref %s not in clone; fetching it from origin" % ref,
+          file=sys.stderr)
+    fetched = subprocess.run(
+        ["git", "-C", fork, "fetch", "origin", ref],
+        capture_output=True, text=True)
+    if fetched.returncode != 0:
+        err = fetched.stderr.strip()
+        if err:
+            print(err, file=sys.stderr)
+        raise SystemExit(
+            "cannot fetch ref %s from origin (exit %d)%s"
+            % (ref, fetched.returncode, ": " + err if err else ""))
+    # Verify the object really arrived; run_git reports git's stderr
+    # and exits if it did not.
+    run_git(fork, "rev-parse", "--verify", ref + "^{commit}")
 
 
 def full_sha(fork, ref):
@@ -327,6 +379,8 @@ def main():
     args = ap.parse_args()
 
     fork = args.fork
+    ensure_ref(fork, args.old_ref)
+    ensure_ref(fork, args.new_ref)
     old_full = full_sha(fork, args.old_ref)
     new_full = full_sha(fork, args.new_ref)
     new_ver = version_at(fork, args.new_ref)

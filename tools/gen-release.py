@@ -127,6 +127,13 @@ def changelog_entry(fork, ref, new_ver):
             continue  # the fixed NOTE block is emitted once, below
         if line.startswith("  - "):
             changes.append(line[4:].strip())
+        elif changes and line.startswith(" ") and line.strip():
+            # Continuation of the previous change, wrapped in the
+            # changelog at ~60 columns and indented to align under the
+            # text. Without merging it, the change is truncated mid-
+            # sentence ("...stripped of special") and keyword matching
+            # loses the words that identify the commit.
+            changes[-1] += " " + line.strip()
     return date, changes
 
 
@@ -238,8 +245,10 @@ def match_commits(change, commits):
     plus ncurses 6.3. Matches are ordered by where their version
     number appears in the change line, so nano comes before ncurses.
     Otherwise the commits with the highest keyword overlap match.
-    ambiguous is True only when several commits tie on keyword overlap
-    and a human must choose; version-number matches are not ambiguous.
+    ambiguous is True only when several commits tie on exactly the
+    same keyword overlap and a human must choose; tied commits that
+    each cover different words are a multi-commit line, and
+    version-number matches are not ambiguous.
     """
     want = keywords(change)
     versions = version_tokens(change)
@@ -255,13 +264,24 @@ def match_commits(change, commits):
         if matched:
             matched.sort(key=lambda p: p[0])
             return [c for _, c in matched], False
-    scored = [(len(want & keywords(c["subject"])), c) for c in commits]
-    scored = [(s, c) for s, c in scored if s]
+    scored = [(want & keywords(c["subject"]), c) for c in commits]
+    scored = [(shared, c) for shared, c in scored if shared]
     if not scored:
         return [], False
-    best = max(s for s, _ in scored)
-    matched = [c for s, c in scored if s == best]
-    return matched, len(matched) > 1
+    best = max(len(shared) for shared, _ in scored)
+    tied = [(shared, c) for shared, c in scored if len(shared) == best]
+    matched = [c for _, c in tied]
+    if len(matched) == 1:
+        return matched, False
+    # Several commits tied on overlap. That is only ambiguous when
+    # they match on exactly the same words (a human must choose which
+    # one the line means). When each tied commit also covers words
+    # the others do not, the line describes several commits at once
+    # (e.g. one changelog line for a two-commit libdisk hardening),
+    # so linking all of them is the answer, not a TODO.
+    shared_sets = [frozenset(shared) for shared, _ in tied]
+    ambiguous = len(set(shared_sets)) == 1
+    return matched, ambiguous
 
 
 def fetch_run(run_no):

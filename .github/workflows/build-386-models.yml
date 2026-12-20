@@ -131,6 +131,8 @@ on:
           - "386.14_7"
           - "386.14_8"
           - "386.14_9"
+          - "386.14_10"
+          - "386.14_11"
       merlin_commit:
         description: "Full commit SHA to build from (optional; overrides merlin_ref when set)"
         required: false

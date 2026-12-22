@@ -133,6 +133,8 @@ on:
           - "386.14_9"
           - "386.14_10"
           - "386.14_11"
+          - "386.15_x"
+          - "386.15_0"
       merlin_commit:
         description: "Full commit SHA to build from (optional; overrides merlin_ref when set)"
         required: false
@@ -183,6 +185,8 @@ jobs:
             "386.14_9": "10953156b7baa3a977bf15cfa276094efbed8040",
             "386.14_10": "f7d3f74fddbddb6473c62f40fc9615a924c3274a",
             "386.14_11": "f793f0c6ad26810bff1bb8e6aff19f1132434cf7",
+            "386.15_x": "386.15_x",
+            "386.15_0": "bfeda756a6fca070e6f0e5ca78e403257515b85c",
           }
           commit = os.environ.get("MERLIN_COMMIT", "").strip()
           if commit:

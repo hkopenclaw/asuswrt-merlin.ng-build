@@ -119,17 +119,11 @@ on:
       merlin_ref:
         description: "Firmware version to build"
         required: true
-        default: "386.14_x"
+        default: "386.15_x"
         type: choice
         options:
           - "386.14_x"
           - "386.14_2"
-          - "386.14_3"
-          - "386.14_4"
-          - "386.14_5"
-          - "386.14_6"
-          - "386.14_7"
-          - "386.14_8"
           - "386.14_9"
           - "386.14_10"
           - "386.14_11"

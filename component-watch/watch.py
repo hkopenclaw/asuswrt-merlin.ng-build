@@ -37,6 +37,9 @@ COMPONENTS = {
     "json-c": "json-c/json-c",
     "expat": "libexpat/libexpat",
     "zlib": "madler/zlib",
+    "dropbear": "mkj/dropbear",
+    "haveged": "jirka-h/haveged",
+    "libcap-ng": "stevegrubb/libcap-ng",
 }
 
 # GitLab-hosted components. Unlike GitHub's /releases/latest (single
@@ -51,7 +54,7 @@ GITLAB_COMPONENTS = {
     "libxml2": {"project": "GNOME/libxml2", "prefix": "v2.13."},
 }
 
-CVE_KEYWORDS = ["openssl", "openvpn", "curl", "dnsmasq", "busybox", "json-c", "stubby", "inadyn", "miniupnp", "expat", "zlib", "libxml2"]
+CVE_KEYWORDS = ["openssl", "openvpn", "curl", "dnsmasq", "busybox", "json-c", "stubby", "inadyn", "miniupnp", "expat", "zlib", "libxml2", "dropbear", "haveged", "libcap-ng", "tor", "nettle", "wget", "wsdd2"]
 
 # Signals that a CVE is actually about the product (not merely mentioning it).
 # NVD keyword search is noisy: it matches any CVE whose description contains
@@ -73,6 +76,15 @@ CVE_SIGNALS = {
     "expat": {"refs": ["libexpat.org", "github.com/libexpat/libexpat"], "name": "expat"},
     "zlib": {"refs": ["zlib.net", "github.com/madler/zlib"], "name": "zlib"},
     "libxml2": {"refs": ["gitlab.gnome.org/GNOME/libxml2", "xmlsoft.org"], "name": "libxml2"},
+    "dropbear": {"refs": ["github.com/mkj/dropbear", "matt.ucc.asn.au/dropbear"], "name": "dropbear"},
+    "haveged": {"refs": ["github.com/jirka-h/haveged"], "name": "haveged"},
+    "libcap-ng": {"refs": ["github.com/stevegrubb/libcap-ng"], "name": "libcap-ng"},
+    # "tor" as a bare substring matches monitor/factor/etc., so the name
+    # signal uses "tor daemon"; vendor refs carry the rest.
+    "tor": {"refs": ["torproject.org", "gitlab.torproject.org/tpo/core/tor"], "name": "tor daemon"},
+    "nettle": {"refs": ["lysator.liu.se/~nisse/nettle", "git.lysator.liu.se/nettle"], "name": "nettle"},
+    "wget": {"refs": ["gnu.org/software/wget", "savannah.gnu.org/projects/wget", "git.savannah.gnu.org/git/wget"], "name": "gnu wget"},
+    "wsdd2": {"refs": ["github.com/netgear/wsdd2"], "name": "wsdd2"},
 }
 
 STATE_FILE = "component-watch/state.json"

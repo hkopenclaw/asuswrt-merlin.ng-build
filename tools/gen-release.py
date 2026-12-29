@@ -12,8 +12,10 @@ Usage:
   <old_ref>, <new_ref>   fork commits bracketing the release, e.g.
                          9410e685 (386.14_8) and 10953156b7 (386.14_9).
   --trx PATH             the built .trx file. A copy renamed to
-                         RT-AC68U_386.14_<new>.trx plus a matching
-                         RT-AC68U_386.14_<new>.md5 are written to --out.
+                         RT-AC68U_<version>.trx plus a matching
+                         RT-AC68U_<version>.md5 are written to --out.
+                         <version> is SERIALNO plus EXTENDNO from
+                         version.conf (386.14_11, 386.15, 386.15_2).
   --run N                GitHub Actions workflow run number, for the
                          Build line. The workflow commit is fetched from
                          the public API; on failure a TODO is printed.
@@ -23,13 +25,13 @@ Usage:
                          Changelog-386.txt so fixes omitted from the
                          changelog are not lost.
   --fork DIR             fork clone (default: the usual VM location).
-  --out DIR              output dir (default: ./release-386.14_<new>/).
+  --out DIR              output dir (default: ./release-<version>/).
 
 Outputs (in --out):
   RELEASE-BODY-DRAFT.md  the release body draft (also printed to stdout)
   COMMIT-INVENTORY.md    every commit in old_ref..new_ref, with links,
                          so nothing in the range is silently dropped
-  RT-AC68U_386.14_<new>.trx / .md5   (only with --trx)
+  RT-AC68U_<version>.trx / .md5   (only with --trx)
 
 Change descriptions come from the new version's Changelog-386.txt entry
 (the version-bump commit), supplemented by fwcheck-note bullets that the
@@ -146,19 +148,37 @@ def link(full):
 
 
 def version_at(fork, ref):
-    """EXTENDNO at a ref, e.g. '9' for 386.14_9."""
+    """Display version at a ref, from SERIALNO + EXTENDNO.
+
+    EXTENDNO=0 is the first stable of a series and displays as the
+    bare SERIALNO (386.15, not 386.15_0); a numeric EXTENDNO appends
+    _<n> (386.14_11, 386.15_2); anything else (beta3) appends as-is
+    (386.15_beta3).
+    """
     text = run_git(fork, "show", "%s:release/src-rt/version.conf" % ref)
-    m = re.search(r"^EXTENDNO=(\d+)\s*$", text, re.M)
-    if not m:
-        raise SystemExit("cannot find EXTENDNO at %s" % ref)
-    return m.group(1)
+    serial = re.search(r"^SERIALNO=(\S+)\s*$", text, re.M)
+    extend = re.search(r"^EXTENDNO=(\S+)\s*$", text, re.M)
+    if not serial or not extend:
+        raise SystemExit("cannot find SERIALNO/EXTENDNO at %s" % ref)
+    if extend.group(1) == "0":
+        return serial.group(1)
+    return "%s_%s" % (serial.group(1), extend.group(1))
+
+
+def branch_at(fork, ref):
+    """Release branch name for a ref, e.g. 386.15_x."""
+    text = run_git(fork, "show", "%s:release/src-rt/version.conf" % ref)
+    serial = re.search(r"^SERIALNO=(\S+)\s*$", text, re.M)
+    if not serial:
+        raise SystemExit("cannot find SERIALNO at %s" % ref)
+    return serial.group(1) + "_x"
 
 
 def changelog_entry(fork, ref, new_ver):
-    """Return (date, [change lines]) for 386.14_<new_ver> in Changelog."""
+    """Return (date, [change lines]) for <new_ver> in Changelog."""
     text = run_git(fork, "show", "%s:Changelog-386.txt" % ref)
     lines = text.splitlines()
-    header_re = re.compile(r"^386\.14_%s \(([^)]+)\)" % re.escape(new_ver))
+    header_re = re.compile(r"^%s \(([^)]+)\)" % re.escape(new_ver))
     start = None
     date = None
     for i, line in enumerate(lines):
@@ -169,11 +189,12 @@ def changelog_entry(fork, ref, new_ver):
             break
     if start is None:
         raise SystemExit(
-            "no 386.14_%s entry in Changelog-386.txt at %s "
+            "no %s entry in Changelog-386.txt at %s "
             "(was the version bump done?)" % (new_ver, ref))
     changes = []
     for line in lines[start + 1:]:
-        if line.startswith("386.14_"):  # next version's entry
+        if re.match(r"^386\.\d+(_\S+)? \(", line):
+            # next version's entry (386.14_11, 386.15, 386.15_2, ...)
             break
         if line.startswith("  - NOTE:"):
             continue  # the fixed NOTE block is emitted once, below
@@ -415,7 +436,7 @@ def main():
 
     # Build the body.
     body = []
-    body.append("386.14_%s (%s) - UNOFFICIAL custom build" % (new_ver, date))
+    body.append("%s (%s) - UNOFFICIAL custom build" % (new_ver, date))
     body.append(NOTE_BLOCK.rstrip("\n"))
     todos = []
     for change in changes:
@@ -441,7 +462,8 @@ def main():
                             "commits]" % len(matched))
                 todos.append(change)
     body.append("")
-    body.append("Source: %s @ %s (branch 386.14_x)." % (REPO, new_full))
+    body.append("Source: %s @ %s (branch %s)."
+                % (REPO, new_full, branch_at(fork, args.new_ref)))
     if args.run:
         wf_sha, wf_date = fetch_run(args.run)
         if wf_sha:
@@ -455,7 +477,7 @@ def main():
                     "commit)." % BUILD_REPO)
     body_text = "\n".join(body) + "\n"
 
-    out_dir = args.out or ("release-386.14_%s" % new_ver)
+    out_dir = args.out or ("release-%s" % new_ver)
     os.makedirs(out_dir, exist_ok=True)
 
     draft_path = os.path.join(out_dir, "RELEASE-BODY-DRAFT.md")
@@ -466,7 +488,7 @@ def main():
     with open(inv_path, "w", encoding="utf-8") as f:
         f.write("# Commits in %s..%s (%d)\n\n"
                 % (short_sha(old_full), short_sha(new_full), len(commits)))
-        f.write("Old version 386.14_%s, new version 386.14_%s.\n\n"
+        f.write("Old version %s, new version %s.\n\n"
                 % (old_ver, new_ver))
         for c in commits:
             f.write("- %s %s %s\n  %s\n"
@@ -475,7 +497,7 @@ def main():
 
     # Assets.
     if args.trx:
-        trx_name = "RT-AC68U_386.14_%s.trx" % new_ver
+        trx_name = "RT-AC68U_%s.trx" % new_ver
         dst = os.path.join(out_dir, trx_name)
         shutil.copyfile(args.trx, dst)
         h = hashlib.md5()
@@ -498,7 +520,7 @@ def main():
 
     print(body_text)
     print("---")
-    print("range: %s..%s (%d commits, 386.14_%s -> 386.14_%s)"
+    print("range: %s..%s (%d commits, %s -> %s)"
           % (short_sha(old_full), short_sha(new_full), len(commits),
              old_ver, new_ver))
     print("draft: %s" % draft_path)

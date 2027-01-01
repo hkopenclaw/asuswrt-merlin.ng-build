@@ -1,0 +1,10 @@
+386.15 is available for the RT-AC68U.
+
+Headline changes since 386.14_11:
+- OpenSSL updated to 3.5.10 (with a shim for closed-source components).
+- BusyBox updated to 1.36.1, with multiple CVE fixes.
+- Dropbear updated to 2026.95 (fixes CVE-2026-146431).
+- miniupnpd updated to 2.3.14.
+- json-c CVE-2020-12762 fixed.
+- Webui session, DDNS logging, httpd parsing and TLS renegotiation fixes.
+- USB Application seven tabs and shipped webui variants fixed.
